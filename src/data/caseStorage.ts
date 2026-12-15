@@ -19,6 +19,10 @@ function isCaseRecord(value: unknown): value is CaseRecord {
     typeof value.createdAt === "string" &&
     Number.isFinite(Date.parse(value.createdAt)) &&
     typeof value.createdBy === "string" &&
+    (value.validationNote === undefined || typeof value.validationNote === "string") &&
+    (value.validatedBy === undefined || typeof value.validatedBy === "string") &&
+    (value.validatedAt === undefined ||
+      (typeof value.validatedAt === "string" && Number.isFinite(Date.parse(value.validatedAt)))) &&
     caseStatuses.some((status) => status === value.status)
   );
 }

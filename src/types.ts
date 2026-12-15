@@ -34,4 +34,7 @@ export interface CaseRecord {
   createdAt: string;
   createdBy: string;
   status: CaseStatus;
+  validationNote?: string;
+  validatedBy?: string;
+  validatedAt?: string;
 }

@@ -7,7 +7,8 @@ import { loadCases, saveCases } from "./data/caseStorage";
 import { pageTitles } from "./data/navigation";
 import { CasesPage } from "./pages/CasesPage";
 import { DashboardPage } from "./pages/DashboardPage";
-import type { CaseRecord, PageId } from "./types";
+import { ValidationPage } from "./pages/ValidationPage";
+import type { CaseRecord, CaseStatus, PageId } from "./types";
 
 interface LocalCaseState {
   cases: CaseRecord[];
@@ -59,7 +60,39 @@ export default function App() {
     if (!caseToUpdate || caseToUpdate.status === "Aprobado") return false;
 
     const nextCases = caseState.cases.map((item) =>
-      item.id === caseId ? { ...item, ...draft, status: "Pendiente de validación" as const } : item,
+      item.id === caseId
+        ? {
+            ...item,
+            ...draft,
+            status: "Pendiente de validación" as const,
+            validationNote: undefined,
+            validatedBy: undefined,
+            validatedAt: undefined,
+          }
+        : item,
+    );
+    return persistCases(nextCases);
+  }
+
+  function handleValidateCase(
+    caseId: string,
+    status: Exclude<CaseStatus, "Pendiente de validación">,
+    note: string,
+  ) {
+    const caseToValidate = caseState.cases.find((item) => item.id === caseId);
+    if (!caseToValidate || caseToValidate.status !== "Pendiente de validación") return false;
+    if (status === "Cambios solicitados" && !note.trim()) return false;
+
+    const nextCases = caseState.cases.map((item) =>
+      item.id === caseId
+        ? {
+            ...item,
+            status,
+            validationNote: status === "Cambios solicitados" ? note.trim() : undefined,
+            validatedBy: "Alejandro",
+            validatedAt: new Date().toISOString(),
+          }
+        : item,
     );
     return persistCases(nextCases);
   }
@@ -84,6 +117,8 @@ export default function App() {
             onCreateCase={handleCreateCase}
             onUpdateCase={handleUpdateCase}
           />
+        ) : activePage === "validation" ? (
+          <ValidationPage cases={caseState.cases} onValidateCase={handleValidateCase} />
         ) : (
           <DashboardPage cases={caseState.cases} />
         )}

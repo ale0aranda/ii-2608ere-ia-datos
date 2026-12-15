@@ -16,7 +16,7 @@ export function MobileNavigation({ activePage, onNavigate }: MobileNavigationPro
         <button
           key={item.id}
           type="button"
-          disabled={item.id !== "dashboard" && item.id !== "cases"}
+          disabled={item.id !== "dashboard" && item.id !== "cases" && item.id !== "validation"}
           onClick={() => onNavigate(item.id)}
           aria-current={activePage === item.id ? "page" : undefined}
           className={`shrink-0 rounded-lg px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50 ${

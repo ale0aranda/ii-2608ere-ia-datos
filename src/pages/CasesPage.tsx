@@ -105,6 +105,12 @@ export function CasesPage({ cases, onCreateCase, onUpdateCase }: CasesPageProps)
                   </ul>
                 </details>
 
+                {item.validationNote && (
+                  <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+                    Observación: {item.validationNote}
+                  </p>
+                )}
+
                 <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                   <div>
                     <p className="text-xs text-slate-400">Creado por</p>
@@ -114,6 +120,12 @@ export function CasesPage({ cases, onCreateCase, onUpdateCase }: CasesPageProps)
                     {formatCaseDate(item.createdAt)}
                   </time>
                 </div>
+
+                {item.validatedBy && item.validatedAt && (
+                  <p className="mt-3 text-xs text-slate-500">
+                    Revisado por {item.validatedBy} · {formatCaseDate(item.validatedAt)}
+                  </p>
+                )}
 
                 {item.status !== "Aprobado" && (
                   <button
