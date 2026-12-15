@@ -1,13 +1,20 @@
 import { MetricCard } from "../components/MetricCard";
 import { RecentCases } from "../components/RecentCases";
-import { dashboardMetrics, recentCases } from "../data/dashboard";
+import { getDashboardMetrics, getRecentCases } from "../data/dashboard";
+import type { CaseRecord } from "../types";
 
-export function DashboardPage() {
+interface DashboardPageProps {
+  cases: CaseRecord[];
+}
+
+export function DashboardPage({ cases }: DashboardPageProps) {
+  const dashboardMetrics = getDashboardMetrics(cases);
+  const recentCases = getRecentCases(cases);
+
   return (
     <main id="main-content" className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-slate-500">Panel de control</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-univ-blue sm:text-4xl">
             Resumen de actividad
           </h1>

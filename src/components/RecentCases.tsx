@@ -63,12 +63,18 @@ export function RecentCases({ cases }: RecentCasesProps) {
         <p className="text-sm text-slate-500">{cases.length} casos</p>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        {featured && <FeaturedCase item={featured} />}
-        {others.map((item) => (
-          <CaseTile key={item.id} item={item} />
-        ))}
-      </div>
+      {cases.length ? (
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {featured && <FeaturedCase item={featured} />}
+          {others.map((item) => (
+            <CaseTile key={item.id} item={item} />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+          Todavía no hay actividad. Los casos creados aparecerán aquí.
+        </p>
+      )}
     </section>
   );
 }

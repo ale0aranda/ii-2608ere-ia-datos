@@ -1,5 +1,6 @@
 export type IconName = "grid" | "folder" | "check" | "answer" | "export" | "user";
 export type PageId = "dashboard" | "cases" | "validation" | "responses" | "export" | "profile";
+export type CaseStatus = "Pendiente de validación" | "Aprobado" | "Cambios solicitados";
 
 export interface NavigationItem {
   id: PageId;
@@ -20,6 +21,17 @@ export interface RecentCase {
   title: string;
   category: string;
   date: string;
-  status: string;
+  status: CaseStatus;
   statusColor: string;
+}
+
+export interface CaseRecord {
+  id: string;
+  title: string;
+  category: string;
+  context: string;
+  questions: string[];
+  createdAt: string;
+  createdBy: string;
+  status: CaseStatus;
 }

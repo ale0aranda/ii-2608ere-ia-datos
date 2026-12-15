@@ -6,11 +6,11 @@ export function Topbar({ currentPageTitle }: TopbarProps) {
   return (
     <header className="flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 sm:px-8">
       <div className="hidden items-center gap-2 text-sm md:flex">
-        <span className="text-slate-400">Casoteca UCSH</span>
+        <span className="text-slate-400">Panel UCSH</span>
         <span className="text-slate-300">/</span>
         <span className="font-semibold text-slate-800">{currentPageTitle}</span>
       </div>
-      <span className="font-semibold text-univ-blue md:hidden">Casoteca UCSH</span>
+      <span className="font-semibold text-univ-blue md:hidden">Panel UCSH</span>
 
       <div className="ml-auto flex items-center gap-3">
         <div className="flex items-center gap-3 px-2 py-1.5">

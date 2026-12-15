@@ -4,9 +4,10 @@ import type { PageId } from "../types";
 
 interface SidebarProps {
   activePage: PageId;
+  onNavigate: (page: PageId) => void;
 }
 
-export function Sidebar({ activePage }: SidebarProps) {
+export function Sidebar({ activePage, onNavigate }: SidebarProps) {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-slate-200 bg-white md:flex md:flex-col">
       <a
@@ -30,7 +31,8 @@ export function Sidebar({ activePage }: SidebarProps) {
             <button
               key={item.id}
               type="button"
-              disabled={item.id !== activePage}
+              disabled={item.id !== "dashboard" && item.id !== "cases"}
+              onClick={() => onNavigate(item.id)}
               aria-current={activePage === item.id ? "page" : undefined}
               className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${
                 activePage === item.id
