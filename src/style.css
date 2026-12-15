@@ -1,13 +1,4 @@
-:root {
-  font-family: system-ui, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
-* {
-  box-sizing: border-box;
-}
+@import "tailwindcss";
 
 body {
   min-width: 320px;
