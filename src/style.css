@@ -1,7 +1,24 @@
 @import "tailwindcss";
 
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
+@theme {
+  --color-univ-blue: #17365d;
+  --color-univ-yellow: #f3c64e;
+}
+
+@layer base {
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #f3c64e;
+    outline-offset: 3px;
+  }
 }
