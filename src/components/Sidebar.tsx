@@ -31,10 +31,9 @@ export function Sidebar({ activePage, onNavigate }: SidebarProps) {
             <button
               key={item.id}
               type="button"
-              disabled={item.id !== "dashboard" && item.id !== "cases" && item.id !== "validation"}
               onClick={() => onNavigate(item.id)}
               aria-current={activePage === item.id ? "page" : undefined}
-              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm ${
                 activePage === item.id
                   ? "bg-blue-50 font-semibold text-univ-blue"
                   : "text-slate-500"

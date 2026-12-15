@@ -7,11 +7,19 @@ import { loadCases, saveCases } from "./data/caseStorage";
 import { pageTitles } from "./data/navigation";
 import { CasesPage } from "./pages/CasesPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { ExportPage } from "./pages/ExportPage";
+import { ResponsesPage } from "./pages/ResponsesPage";
 import { ValidationPage } from "./pages/ValidationPage";
-import type { CaseRecord, CaseStatus, PageId } from "./types";
+import { loadResponses } from "./data/responseStorage";
+import type { CaseRecord, CaseStatus, PageId, ResponseRecord } from "./types";
 
 interface LocalCaseState {
   cases: CaseRecord[];
+  error: string;
+}
+
+interface LocalResponseState {
+  responses: ResponseRecord[];
   error: string;
 }
 
@@ -26,9 +34,21 @@ function initializeCases(): LocalCaseState {
   }
 }
 
+function initializeResponses(): LocalResponseState {
+  try {
+    return { responses: loadResponses(), error: "" };
+  } catch (error) {
+    return {
+      responses: [],
+      error: error instanceof Error ? error.message : "No se pudieron cargar las respuestas.",
+    };
+  }
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>("dashboard");
   const [caseState, setCaseState] = useState(initializeCases);
+  const [responseState] = useState(initializeResponses);
 
   function persistCases(nextCases: CaseRecord[]) {
     try {
@@ -103,12 +123,12 @@ export default function App() {
       <div className="md:pl-64">
         <Topbar currentPageTitle={pageTitles[activePage]} />
         <MobileNavigation activePage={activePage} onNavigate={setActivePage} />
-        {caseState.error && (
+        {(caseState.error || responseState.error) && (
           <p
             className="mx-5 mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 sm:mx-8"
             role="alert"
           >
-            {caseState.error}
+            {caseState.error || responseState.error}
           </p>
         )}
         {activePage === "cases" ? (
@@ -119,6 +139,10 @@ export default function App() {
           />
         ) : activePage === "validation" ? (
           <ValidationPage cases={caseState.cases} onValidateCase={handleValidateCase} />
+        ) : activePage === "responses" ? (
+          <ResponsesPage cases={caseState.cases} responses={responseState.responses} />
+        ) : activePage === "export" ? (
+          <ExportPage cases={caseState.cases} responses={responseState.responses} />
         ) : (
           <DashboardPage cases={caseState.cases} />
         )}

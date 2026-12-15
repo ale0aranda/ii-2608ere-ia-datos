@@ -38,3 +38,11 @@ export interface CaseRecord {
   validatedBy?: string;
   validatedAt?: string;
 }
+
+export interface ResponseRecord {
+  id: string;
+  caseId: string;
+  answers: string[];
+  submittedBy: string;
+  submittedAt: string;
+}
