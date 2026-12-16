@@ -10,9 +10,9 @@ const CONFIG = {
 
 const USERS = [
   {
-    email: "arandamartin0609@gmail.com",
-    displayName: "Ayudante Uno",
-    role: "helper",
+    email: "test@miucsh.cl",
+    displayName: "Prueba",
+    role: "admin",
   },
 ];
 
