@@ -17,6 +17,7 @@ export interface AppUser {
   avatarUrl: string | null;
   role: UserRole;
   roleLabel: string;
+  mustChangePassword: boolean;
 }
 
 export interface DashboardMetric {

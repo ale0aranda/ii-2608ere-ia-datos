@@ -62,6 +62,7 @@ function toAppUser(profile: ProfileRow, avatarUrl: string | null): AppUser {
     avatarUrl,
     role: profile.role,
     roleLabel: roleLabels[profile.role],
+    mustChangePassword: profile.must_change_password,
   };
 }
 
@@ -82,9 +83,9 @@ function toCaseRecord(row: CaseRow, profiles: Map<string, ProfileRow>): CaseReco
     ...(row.validation_note ? { validationNote: row.validation_note } : {}),
     ...(row.validated_by
       ? {
-          validatedBy: row.validated_by,
-          validatedByName: profiles.get(row.validated_by)?.display_name ?? "Usuario",
-        }
+        validatedBy: row.validated_by,
+        validatedByName: profiles.get(row.validated_by)?.display_name ?? "Usuario",
+      }
       : {}),
     ...(row.validated_at ? { validatedAt: row.validated_at } : {}),
   };
@@ -269,6 +270,26 @@ export async function updateUserProfile(
       return "El perfil se actualizó, pero no se pudo eliminar la foto anterior.";
     }
   }
+}
+
+export async function changeUserPassword(
+  client: SupabaseClient<Database>,
+  userId: string,
+  newPassword: string,
+) {
+  const trimmed = newPassword.trim();
+  if (trimmed.length < 8) {
+    throw new Error("La nueva contraseña debe tener al menos 8 caracteres.");
+  }
+
+  const { error: authError } = await client.auth.updateUser({ password: trimmed });
+  if (authError) throw authError;
+
+  const { error: profileError } = await client
+    .from("profiles")
+    .update({ must_change_password: false })
+    .eq("id", userId);
+  if (profileError) throw profileError;
 }
 
 export function appRoleLabel(role: AppRole) {

@@ -14,6 +14,7 @@ export type ProfileRow = {
   display_name: string;
   avatar_path: string | null;
   role: AppRole;
+  must_change_password: boolean;
 };
 
 export type CaseRow = {
@@ -45,7 +46,7 @@ export interface Database {
       profiles: Table<
         ProfileRow,
         ProfileRow,
-        Partial<Pick<ProfileRow, "display_name" | "avatar_path">>
+        Partial<Pick<ProfileRow, "display_name" | "avatar_path" | "must_change_password">>
       >;
       cases: Table<
         CaseRow,
@@ -53,17 +54,17 @@ export interface Database {
           CaseRow,
           "id" | "created_at" | "validation_note" | "validated_by" | "validated_at" | "status"
         > &
-          Partial<
-            Pick<
-              CaseRow,
-              "id" | "created_at" | "validation_note" | "validated_by" | "validated_at" | "status"
-            >
+        Partial<
+          Pick<
+            CaseRow,
+            "id" | "created_at" | "validation_note" | "validated_by" | "validated_at" | "status"
           >
+        >
       >;
       responses: Table<
         ResponseRow,
         Omit<ResponseRow, "id" | "created_at" | "status"> &
-          Partial<Pick<ResponseRow, "id" | "created_at" | "status">>
+        Partial<Pick<ResponseRow, "id" | "created_at" | "status">>
       >;
     };
     Views: { [_ in never]: never };

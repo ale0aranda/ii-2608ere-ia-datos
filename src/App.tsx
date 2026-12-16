@@ -6,6 +6,7 @@ import { MobileNavigation } from "./components/MobileNavigation";
 import { Sidebar } from "./components/Sidebar";
 import { Topbar } from "./components/Topbar";
 import {
+  changeUserPassword,
   createCase,
   deleteCase,
   loadWorkspace,
@@ -210,6 +211,11 @@ function Workspace({ client, userId }: WorkspaceProps) {
     );
   }
 
+  async function handleChangePassword(newPassword: string) {
+    if (!workspace) return false;
+    return performMutation(() => changeUserPassword(client, userId, newPassword));
+  }
+
   async function handleSignOut() {
     try {
       const { error } = await client.auth.signOut();
@@ -312,6 +318,8 @@ function Workspace({ client, userId }: WorkspaceProps) {
             currentUser={user}
             isSaving={isSaving}
             onSaveProfile={handleSaveProfile}
+            onChangePassword={handleChangePassword}
+            onSignOut={() => void handleSignOut()}
           />
         );
     }
