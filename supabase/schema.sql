@@ -10,7 +10,8 @@ create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text not null check (char_length(trim(display_name)) between 2 and 80),
   avatar_path text,
-  role public.app_role not null default 'pending'
+  role public.app_role not null default 'pending',
+  must_change_password boolean not null default true
 );
 
 create table public.cases (
@@ -293,7 +294,7 @@ revoke insert, update, delete on public.profiles from anon, authenticated;
 revoke insert, update, delete on public.responses from anon, authenticated;
 revoke insert, update, delete on public.cases from anon, authenticated;
 grant select on public.profiles, public.cases, public.responses to authenticated;
-grant update (display_name, avatar_path) on public.profiles to authenticated;
+grant update (display_name, avatar_path, must_change_password) on public.profiles to authenticated;
 grant insert on public.cases to authenticated;
 grant delete on public.cases to authenticated;
 grant insert (case_id, submitted_by, answers) on public.responses to authenticated;
