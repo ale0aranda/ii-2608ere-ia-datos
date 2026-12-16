@@ -326,7 +326,6 @@ function Workspace({ client, userId }: WorkspaceProps) {
           currentPageTitle={pageTitles[activePage]}
           currentUser={user}
           onNavigate={setActivePage}
-          onSignOut={handleSignOut}
         />
         <MobileNavigation
           activePage={activePage}
