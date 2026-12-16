@@ -1,11 +1,22 @@
 export type IconName = "grid" | "folder" | "check" | "answer" | "export" | "user";
 export type PageId = "dashboard" | "cases" | "validation" | "responses" | "export" | "profile";
+export type UserRole = "admin" | "academic" | "helper";
 export type CaseStatus = "Pendiente de validación" | "Aprobado" | "Cambios solicitados";
+export type ResponseStatus = "Pendiente de revisión" | "Revisada";
 
 export interface NavigationItem {
   id: PageId;
   label: string;
   icon: IconName;
+}
+
+export interface AppUser {
+  id: string;
+  name: string;
+  initials: string;
+  avatarUrl: string | null;
+  role: UserRole;
+  roleLabel: string;
 }
 
 export interface DashboardMetric {
@@ -33,9 +44,11 @@ export interface CaseRecord {
   questions: string[];
   createdAt: string;
   createdBy: string;
+  createdByName: string;
   status: CaseStatus;
   validationNote?: string;
   validatedBy?: string;
+  validatedByName?: string;
   validatedAt?: string;
 }
 
@@ -44,5 +57,7 @@ export interface ResponseRecord {
   caseId: string;
   answers: string[];
   submittedBy: string;
+  submittedByName: string;
   submittedAt: string;
+  status: ResponseStatus;
 }

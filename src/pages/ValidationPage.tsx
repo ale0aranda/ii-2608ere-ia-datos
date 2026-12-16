@@ -1,20 +1,35 @@
 import { useState } from "react";
-import { caseStatusColor, formatCaseDate } from "../data/caseStorage";
-import type { CaseRecord, CaseStatus } from "../types";
+import { caseStatusColor, formatCaseDate } from "../data/caseUtils";
+import type { AppUser, CaseRecord, CaseStatus } from "../types";
 
 type ValidationDecision = Exclude<CaseStatus, "Pendiente de validación">;
 
 interface ValidationPageProps {
   cases: CaseRecord[];
-  onValidateCase: (caseId: string, status: ValidationDecision, note: string) => boolean;
+  currentUser: AppUser;
+  isSaving: boolean;
+  onValidateCase: (
+    caseId: string,
+    status: ValidationDecision,
+    note: string,
+  ) => Promise<boolean>;
 }
 
-export function ValidationPage({ cases, onValidateCase }: ValidationPageProps) {
+export function ValidationPage({
+  cases,
+  currentUser,
+  isSaving,
+  onValidateCase,
+}: ValidationPageProps) {
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const pendingCases = cases.filter((item) => item.status === "Pendiente de validación");
+  const pendingCases = cases.filter(
+    (item) =>
+      item.status === "Pendiente de validación" &&
+      (currentUser.role === "admin" || item.createdBy !== currentUser.id),
+  );
 
-  function decide(caseId: string, status: ValidationDecision) {
-    const saved = onValidateCase(caseId, status, notes[caseId]?.trim() ?? "");
+  async function decide(caseId: string, status: ValidationDecision) {
+    const saved = await onValidateCase(caseId, status, notes[caseId]?.trim() ?? "");
     if (saved) {
       setNotes((current) => ({ ...current, [caseId]: "" }));
     }
@@ -64,7 +79,7 @@ export function ValidationPage({ cases, onValidateCase }: ValidationPageProps) {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
                 <span>
                   Creado por{" "}
-                  <strong className="font-medium text-slate-700">{item.createdBy}</strong>
+                  <strong className="font-medium text-slate-700">                  {item.createdByName}</strong>
                 </span>
                 <time>{formatCaseDate(item.createdAt)}</time>
               </div>
@@ -87,14 +102,15 @@ export function ValidationPage({ cases, onValidateCase }: ValidationPageProps) {
                 <button
                   type="button"
                   onClick={() => decide(item.id, "Cambios solicitados")}
-                  disabled={!notes[item.id]?.trim()}
+                  disabled={!notes[item.id]?.trim() || isSaving}
                   className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Solicitar cambios
                 </button>
                 <button
                   type="button"
-                  onClick={() => decide(item.id, "Aprobado")}
+                  onClick={() => void decide(item.id, "Aprobado")}
+                  disabled={isSaving}
                   className="rounded-lg bg-univ-blue px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-900"
                 >
                   Aprobar caso

@@ -1,13 +1,15 @@
-import { navigationItems } from "../data/navigation";
+import { getNavigationItems } from "../data/navigation";
 import { Icon } from "./Icon";
-import type { PageId } from "../types";
+import type { PageId, UserRole } from "../types";
 
 interface SidebarProps {
   activePage: PageId;
+  currentRole: UserRole;
   onNavigate: (page: PageId) => void;
 }
 
-export function Sidebar({ activePage, onNavigate }: SidebarProps) {
+export function Sidebar({ activePage, currentRole, onNavigate }: SidebarProps) {
+  const navigationItems = getNavigationItems(currentRole);
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-slate-200 bg-white md:flex md:flex-col">
       <a
@@ -52,9 +54,13 @@ export function Sidebar({ activePage, onNavigate }: SidebarProps) {
       <div className="mt-auto border-t border-slate-100 px-5 py-4">
         <button
           type="button"
-          disabled
+          onClick={() => onNavigate("profile")}
           aria-current={activePage === "profile" ? "page" : undefined}
-          className="flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-slate-500 opacity-50"
+          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm ${
+            activePage === "profile"
+              ? "bg-blue-50 font-semibold text-univ-blue"
+              : "text-slate-500 hover:bg-slate-50"
+          }`}
         >
           <Icon name="user" className="size-5" />
           <span>Mi perfil</span>

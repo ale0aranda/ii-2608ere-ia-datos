@@ -1,12 +1,14 @@
-import { navigationItems } from "../data/navigation";
-import type { PageId } from "../types";
+import { getNavigationItems } from "../data/navigation";
+import type { PageId, UserRole } from "../types";
 
 interface MobileNavigationProps {
   activePage: PageId;
+  currentRole: UserRole;
   onNavigate: (page: PageId) => void;
 }
 
-export function MobileNavigation({ activePage, onNavigate }: MobileNavigationProps) {
+export function MobileNavigation({ activePage, currentRole, onNavigate }: MobileNavigationProps) {
+  const navigationItems = getNavigationItems(currentRole);
   return (
     <nav
       className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 md:hidden"

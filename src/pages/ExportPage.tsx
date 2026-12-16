@@ -156,8 +156,8 @@ export function ExportPage({ cases, responses }: ExportPageProps) {
             </pre>
           ) : (
             <p className="mt-5 rounded-xl bg-slate-50 p-5 text-sm leading-6 text-slate-500">
-              No hay respuestas registradas para exportar. Los archivos estarán disponibles cuando
-              se habilite el envío de respuestas.
+              Aún no hay respuestas registradas para exportar. El archivo estará disponible después
+              de los primeros envíos.
             </p>
           )}
         </article>

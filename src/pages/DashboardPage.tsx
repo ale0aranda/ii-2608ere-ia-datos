@@ -1,14 +1,15 @@
 import { MetricCard } from "../components/MetricCard";
 import { RecentCases } from "../components/RecentCases";
 import { getDashboardMetrics, getRecentCases } from "../data/dashboard";
-import type { CaseRecord } from "../types";
+import type { CaseRecord, ResponseRecord } from "../types";
 
 interface DashboardPageProps {
   cases: CaseRecord[];
+  responses: ResponseRecord[];
 }
 
-export function DashboardPage({ cases }: DashboardPageProps) {
-  const dashboardMetrics = getDashboardMetrics(cases);
+export function DashboardPage({ cases, responses }: DashboardPageProps) {
+  const dashboardMetrics = getDashboardMetrics(cases, responses);
   const recentCases = getRecentCases(cases);
 
   return (

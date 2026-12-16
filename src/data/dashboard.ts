@@ -1,7 +1,10 @@
-import { caseStatusColor, formatCaseDate } from "./caseStorage";
-import type { CaseRecord, DashboardMetric, RecentCase } from "../types";
+import { caseStatusColor, formatCaseDate } from "./caseUtils";
+import type { CaseRecord, DashboardMetric, RecentCase, ResponseRecord } from "../types";
 
-export function getDashboardMetrics(cases: CaseRecord[]): DashboardMetric[] {
+export function getDashboardMetrics(
+  cases: CaseRecord[],
+  responses: ResponseRecord[],
+): DashboardMetric[] {
   return [
     {
       label: "Casos totales",
@@ -26,8 +29,8 @@ export function getDashboardMetrics(cases: CaseRecord[]): DashboardMetric[] {
     },
     {
       label: "Respuestas",
-      value: "0",
-      description: "Pendiente de habilitar",
+      value: String(responses.length),
+      description: "Respuestas enviadas",
       icon: "answer",
       iconClasses: "bg-yellow-50 text-yellow-700",
     },
