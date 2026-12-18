@@ -2,13 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CaseDraft } from "../components/CaseFormDialog";
 import type { Database } from "../lib/database.types";
 import type {
-  AppUser,
-  CaseRecord,
-  CaseStatus,
-  ResponseRecord,
-  UserRole,
-} from "../types";
-import type {
   AppRole,
   CaseRow,
   DatabaseCaseStatus,
@@ -16,6 +9,17 @@ import type {
   ProfileRow,
   ResponseRow,
 } from "../lib/database.types";
+import type {
+  AppUser,
+  CaseRecord,
+  CaseStatus,
+  ResponseRecord,
+  UserRole,
+} from "../types";
+
+const AVATAR_SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7;
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const caseStatusLabels: Record<DatabaseCaseStatus, CaseStatus> = {
   pending_validation: "Pendiente de validación",
@@ -23,7 +27,10 @@ const caseStatusLabels: Record<DatabaseCaseStatus, CaseStatus> = {
   changes_requested: "Cambios solicitados",
 };
 
-const responseStatusLabels: Record<DatabaseResponseStatus, ResponseRecord["status"]> = {
+const responseStatusLabels: Record<
+  DatabaseResponseStatus,
+  ResponseRecord["status"]
+> = {
   pending_review: "Pendiente de revisión",
   reviewed: "Revisada",
 };
@@ -43,13 +50,6 @@ function initials(name: string) {
     .join("");
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("es-CL", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
 function toAppUser(profile: ProfileRow, avatarUrl: string | null): AppUser {
   if (profile.role === "pending") {
     throw new Error("Tu cuenta espera que administración le asigne un rol.");
@@ -66,9 +66,15 @@ function toAppUser(profile: ProfileRow, avatarUrl: string | null): AppUser {
   };
 }
 
-function toCaseRecord(row: CaseRow, profiles: Map<string, ProfileRow>): CaseRecord {
+function toCaseRecord(
+  row: CaseRow,
+  profiles: Map<string, ProfileRow>,
+): CaseRecord {
   const creator = profiles.get(row.created_by);
-  if (!creator) throw new Error(`No se encontró el perfil del creador del caso "${row.id}".`);
+  if (!creator)
+    throw new Error(
+      `No se encontró el perfil del creador del caso "${row.id}".`,
+    );
 
   return {
     id: row.id,
@@ -83,18 +89,24 @@ function toCaseRecord(row: CaseRow, profiles: Map<string, ProfileRow>): CaseReco
     ...(row.validation_note ? { validationNote: row.validation_note } : {}),
     ...(row.validated_by
       ? {
-        validatedBy: row.validated_by,
-        validatedByName: profiles.get(row.validated_by)?.display_name ?? "Usuario",
-      }
+          validatedBy: row.validated_by,
+          validatedByName:
+            profiles.get(row.validated_by)?.display_name ?? "Usuario",
+        }
       : {}),
     ...(row.validated_at ? { validatedAt: row.validated_at } : {}),
   };
 }
 
-function toResponseRecord(row: ResponseRow, profiles: Map<string, ProfileRow>): ResponseRecord {
+function toResponseRecord(
+  row: ResponseRow,
+  profiles: Map<string, ProfileRow>,
+): ResponseRecord {
   const submitter = profiles.get(row.submitted_by);
   if (!submitter) {
-    throw new Error(`No se encontró el perfil del ayudante "${row.submitted_by}".`);
+    throw new Error(
+      `No se encontró el perfil del ayudante "${row.submitted_by}".`,
+    );
   }
 
   return {
@@ -108,7 +120,11 @@ function toResponseRecord(row: ResponseRow, profiles: Map<string, ProfileRow>): 
   };
 }
 
-export async function loadWorkspace(client: SupabaseClient<Database>, userId: string) {
+/** Carga perfil, casos y respuestas en paralelo; bloquea cuentas sin rol asignado. */
+export async function loadWorkspace(
+  client: SupabaseClient<Database>,
+  userId: string,
+) {
   const { data: profile, error: profileError } = await client
     .from("profiles")
     .select("*")
@@ -116,16 +132,24 @@ export async function loadWorkspace(client: SupabaseClient<Database>, userId: st
     .maybeSingle();
   if (profileError) throw profileError;
   if (!profile) {
-    throw new Error("Tu cuenta todavía no tiene un perfil. Pide a administración que la revise.");
+    throw new Error(
+      "Tu cuenta todavía no tiene un perfil. Pide a administración que la revise.",
+    );
   }
   if (profile.role === "pending") {
-    throw new Error("Tu cuenta está creada, pero todavía no tiene un rol asignado.");
+    throw new Error(
+      "Tu cuenta está creada, pero todavía no tiene un rol asignado.",
+    );
   }
 
+  // TODO: acotar `profiles` a IDs referenciados o columnas públicas si la tabla crece.
   const [profilesResult, casesResult, responsesResult] = await Promise.all([
     client.from("profiles").select("*"),
     client.from("cases").select("*").order("created_at", { ascending: false }),
-    client.from("responses").select("*").order("created_at", { ascending: false }),
+    client
+      .from("responses")
+      .select("*")
+      .order("created_at", { ascending: false }),
   ]);
   if (profilesResult.error) throw profilesResult.error;
   if (casesResult.error) throw casesResult.error;
@@ -135,17 +159,23 @@ export async function loadWorkspace(client: SupabaseClient<Database>, userId: st
   if (profile.avatar_path) {
     const { data, error } = await client.storage
       .from("avatars")
-      .createSignedUrl(profile.avatar_path, 604800);
+      .createSignedUrl(profile.avatar_path, AVATAR_SIGNED_URL_TTL_SECONDS);
     if (error) throw error;
     avatarUrl = data.signedUrl;
   }
 
-  const profiles = new Map(profilesResult.data.map((item) => [item.id, item]));
+  const profileRows = (profilesResult.data ?? []) as ProfileRow[];
+  const profiles = new Map<string, ProfileRow>(
+    profileRows.map((item) => [item.id, item]),
+  );
   profiles.set(profile.id, profile);
+
   return {
     user: toAppUser(profile, avatarUrl),
     cases: casesResult.data.map((item) => toCaseRecord(item, profiles)),
-    responses: responsesResult.data.map((item) => toResponseRecord(item, profiles)),
+    responses: responsesResult.data.map((item) =>
+      toResponseRecord(item, profiles),
+    ),
   };
 }
 
@@ -164,6 +194,7 @@ export async function createCase(
   if (error) throw error;
 }
 
+/** Reenvía un caso vía RPC para preservar historial/estado en servidor. */
 export async function updateCase(
   client: SupabaseClient<Database>,
   caseId: string,
@@ -183,12 +214,13 @@ export async function validateCase(
   client: SupabaseClient<Database>,
   caseId: string,
   userRole: UserRole,
-  status: CaseStatus,
+  status: Exclude<CaseStatus, "Pendiente de validación">,
   note: string,
 ) {
   if (userRole !== "academic" && userRole !== "admin") {
     throw new Error("No tienes permiso para validar casos.");
   }
+
   const databaseStatus: DatabaseCaseStatus =
     status === "Aprobado" ? "approved" : "changes_requested";
   const { error } = await client.rpc("review_case", {
@@ -199,7 +231,10 @@ export async function validateCase(
   if (error) throw error;
 }
 
-export async function deleteCase(client: SupabaseClient<Database>, caseId: string) {
+export async function deleteCase(
+  client: SupabaseClient<Database>,
+  caseId: string,
+) {
   const { error } = await client.from("cases").delete().eq("id", caseId);
   if (error) throw error;
 }
@@ -218,6 +253,7 @@ export async function submitResponse(
   if (error) throw error;
 }
 
+/** Actualiza perfil y avatar; si falla borrar el archivo viejo, no revierte el guardado. */
 export async function updateUserProfile(
   client: SupabaseClient<Database>,
   userId: string,
@@ -230,11 +266,10 @@ export async function updateUserProfile(
     throw new Error("El nombre debe tener entre 2 y 80 caracteres.");
   }
 
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-  if (avatarFile && !allowedTypes.includes(avatarFile.type)) {
+  if (avatarFile && !ALLOWED_AVATAR_TYPES.has(avatarFile.type)) {
     throw new Error("La foto debe estar en formato JPG, PNG o WebP.");
   }
-  if (avatarFile && avatarFile.size > 5 * 1024 * 1024) {
+  if (avatarFile && avatarFile.size > MAX_AVATAR_BYTES) {
     throw new Error("La foto no puede superar los 5 MB.");
   }
 
@@ -248,11 +283,13 @@ export async function updateUserProfile(
   let avatarPath = currentProfile.avatar_path;
   if (avatarFile) {
     avatarPath = `${userId}/avatar`;
-    const { error } = await client.storage.from("avatars").upload(avatarPath, avatarFile, {
-      cacheControl: "3600",
-      contentType: avatarFile.type,
-      upsert: true,
-    });
+    const { error } = await client.storage
+      .from("avatars")
+      .upload(avatarPath, avatarFile, {
+        cacheControl: "3600",
+        contentType: avatarFile.type,
+        upsert: true,
+      });
     if (error) throw error;
   } else if (removeAvatar) {
     avatarPath = null;
@@ -265,7 +302,9 @@ export async function updateUserProfile(
   if (updateError) throw updateError;
 
   if (removeAvatar && currentProfile.avatar_path) {
-    const { error } = await client.storage.from("avatars").remove([currentProfile.avatar_path]);
+    const { error } = await client.storage
+      .from("avatars")
+      .remove([currentProfile.avatar_path]);
     if (error) {
       return "El perfil se actualizó, pero no se pudo eliminar la foto anterior.";
     }
@@ -282,7 +321,9 @@ export async function changeUserPassword(
     throw new Error("La nueva contraseña debe tener al menos 8 caracteres.");
   }
 
-  const { error: authError } = await client.auth.updateUser({ password: trimmed });
+  const { error: authError } = await client.auth.updateUser({
+    password: trimmed,
+  });
   if (authError) throw authError;
 
   const { error: profileError } = await client
@@ -297,5 +338,8 @@ export function appRoleLabel(role: AppRole) {
 }
 
 export function formatCaseDate(value: string) {
-  return formatDate(value);
+  return new Intl.DateTimeFormat("es-CL", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
 }
